@@ -1,0 +1,53 @@
+name: Publish the "moved" notice to the old GitHub Pages address
+
+# The wiki moved from https://samedesu123.github.io/risuai-wiki/ to Cloudflare Workers.
+# This replaces the old GitHub Pages site with pages that send readers to the same page on the new address.
+# Run it by hand (Actions tab → this workflow → Run workflow). Re-run it if pages are added and old links to them matter.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: old-site-redirect
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Only the list of pages is needed from this build, so the shallow checkout is fine.
+      - name: Build the wiki to get the list of pages
+        run: pnpm build
+
+      - name: Make the redirect pages
+        run: node scripts/old-site-redirects.mjs
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-old-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
