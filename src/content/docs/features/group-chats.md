@@ -26,7 +26,7 @@ Type a message and send it as usual. With **Talk by Order** off, Risuai builds t
 
 1. Only members with **Active** on and a positive **Talkativeness** value are eligible. An inactive member cannot be selected by a name mention or the fallback.
 2. Name matches go first, in the order the words appear in the message. Risuai splits both the message and character names at spaces and newlines, ignores case, and matches whole pieces. It leaves punctuation attached: `Mira` matches a member named `Mira Vale`, but `Mira,` does not. If several eligible members share a matching name piece, the first one in the member list wins that match. Repeated matching words can add the same member more than once.
-3. Risuai shuffles the eligible members, then tests each member who has not already been selected. Each gets a separate random draw from `0` up to, but excluding, `1`; they are added if their talkativeness is greater than or equal to that draw. Bar `n` sets the value to `n / 6`. Four bars therefore give a `4 / 6` chance, about 66.7%, in this step. Selected members keep this shuffled order after the name matches.
+3. Risuai shuffles the remaining eligible members and gives each one a random chance to join based on their **Talkativeness** bars (`n / 6`, so four out of six bars is about a 67% chance), keeping that shuffled order after any name matches.
 4. If the list is still empty, Risuai chooses one eligible member uniformly at random, regardless of their talkativeness score.
 
 A name mention guarantees that match a place in the list, but other members can still be added by chance. Keep at least one member active; the fallback needs a nonempty eligible list.
@@ -65,13 +65,13 @@ Scripts use different scopes at different stages:
 
 | Stage | What runs in a group |
 | --- | --- |
-| **On chat Send** and **On character's output** | The selected speaker's triggers plus enabled-module triggers, for each member's request or response. This includes Lua `onStart` and `onOutput`. |
-| Submitted input | The standard group input path stores your text directly. It skips **On user's output**, input regex scripts, and Lua `editInput` listeners. |
-| History sent to the AI and generated output | Regex processing uses the group's script list, preset regex scripts, and enabled-module regex scripts, rather than the selected speaker's regex list. The group settings do not expose a **Scripts** tab. |
-| Lua `editOutput` | The output processor passes the group to the edit-trigger runner, which selects only module Lua triggers for a group. Member listeners do not run here. |
-| Lua `editRequest` | Prompt assembly passes the selected speaker instead, so that member's Lua listeners and module listeners can edit the request. |
-| Display text | The standard group message renderer passes no character script context, so its Markdown display processing skips regex scripts and Lua `editDisplay` listeners. |
-| V2 **Modify Display** and **Modify Request Data** | These trigger paths skip groups, including module triggers in those paths. |
+| **On chat Send** and **On character's output** | The selected speaker's triggers and enabled-module triggers run for each member's request or response, including Lua `onStart` and `onOutput`. |
+| Submitted input | Your text is saved directly, skipping **On user's output**, input regex scripts, and Lua `editInput` listeners. |
+| History sent to the AI and generated output | Regex processing uses the group's script list, preset regex scripts, and enabled-module regex scripts, skipping the selected speaker's own regex list. (Group settings do not expose a **Scripts** tab.) |
+| Lua `editOutput` | Only module Lua triggers run here; individual members' `editOutput` listeners are skipped. |
+| Lua `editRequest` | Both the selected speaker's Lua listeners and enabled-module Lua listeners run and can edit the request. |
+| Display text | Markdown display rendering skips regex scripts and Lua `editDisplay` listeners. |
+| V2 **Modify Display** and **Modify Request Data** | These trigger paths skip group chats completely, including module triggers. |
 
 See [Trigger scripts](/features/triggers/), [Lua scripting](/features/lua/), and [Regex scripts](/features/regex-scripts/) for setting up these features. A script that works in a single-character chat may need a different hook or a module for group use.
 
@@ -82,7 +82,7 @@ Open **Bot Settings → Prompt Template → Settings** for these controls. They 
 | Control | Effect on prepared history |
 | --- | --- |
 | **Non-Speaker Inner Format** | Wraps messages attributed to members other than the current speaker. Use `{{char}}` for the message's recorded character name and `{{slot}}` for its text. A nonempty format without `{{slot}}` leaves out the original text. |
-| **Non-Speaker Role in Group** | Chooses **User**, **System**, or **assistant** for messages entering this formatting branch. The default is **User**. Selecting **assistant** also applies the wrapper to the current speaker's messages. |
+| **Non-Speaker Role in Group** | Chooses **User**, **System**, or **assistant** for messages formatted this way. The default is **User**. Selecting **assistant** also applies the wrapper to the current speaker's messages. |
 | **Format Group in Single** | With a prompt template active, forces this same wrapper and role conversion for all saved history messages, including the current speaker's messages and history in non-group chats. Each selected group member still gets a separate request. In non-group chats, the separately inserted greeting gets a `Name: ` prefix. |
 
 An empty **Non-Speaker Inner Format** uses this default:
@@ -93,14 +93,16 @@ An empty **Non-Speaker Inner Format** uses this default:
 </{{char}}'s Message>
 ```
 
-The group formatting rules also apply without a prompt template; only **Format Group in Single** depends on having one. In this version, the formatting branch also catches saved user messages in groups. Their missing character-speaker ID resolves to `Unknown Character` in `{{char}}`, and the selected role applies to them too.
+The group formatting rules also apply without a prompt template; only **Format Group in Single** depends on having one.
 
-The English language data also contains **Send Name on Non-group Chat**, but this version's UI uses **Format Group in Single** for the underlying `sendName` setting. There is no separate checkbox with the former label.
+:::caution[User messages are also wrapped in groups]
+In this version, group formatting also wraps saved user messages in the chat history. Because user messages have no character-speaker ID, Risuai fills in `Unknown Character` for `{{char}}` and applies the selected **Non-Speaker Role in Group** to them as well.
+:::
 
 ## Other group limitations
 
 Chat buttons using `risu-trigger` or `risu-btn`, including CBS trigger buttons, and forms using `risu-form` return without running their trigger handlers in a group. The `/trigger` command also skips groups.
 
-Lua `getDescription` and `setDescription` reject a selected group. A member's start or output trigger does not turn the selected group into that member for these APIs. See [Lua scripting](/features/lua/#character-and-persona-data) before using character-data functions.
+Lua `getDescription` and `setDescription` reject a selected group. Even when called from a member's `onStart` or `onOutput` trigger, these functions still see the active chat as a group and fail. See [Lua scripting](/features/lua/#character-and-persona-data) before using character-data functions.
 
-The per-message **TTS** button is hidden in group chats, and `/speak` has no group implementation. When automatic speech is enabled, generation calls it with the selected member after a reply.
+The per-message **TTS** button is hidden in group chats, and `/speak` has no group implementation. Automatic TTS still works, speaking each reply using the selected member's voice.

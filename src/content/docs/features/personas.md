@@ -52,11 +52,13 @@ To unbind it, choose **Bind Persona** in the same menu again and confirm the unb
 
 The custom sidebar's **Persona** item also has a pin button that toggles the current chat's binding. While a persona is bound, clicking the main part of that sidebar button does not open the selector; unpin it first.
 
-A bound chat resolves your name, icon, **Portrait** setting, and persona prompt from the linked persona. Switching with **Settings → Persona** or **Quick Persona Select** changes the general selection but leaves that chat's binding in place. Unbinding returns the chat to the general selection. There is a prompt-insertion exception described below.
+A bound chat resolves your name, icon, **Portrait** setting, and persona prompt from the linked persona. Switching with **Settings → Persona** or **Quick Persona Select** changes your active default persona, while leaving that chat's binding in place. Unbinding returns the chat to your default persona selection. There is a prompt-insertion exception described below.
 
-The binding refers to a saved persona, rather than storing a separate copy in the chat. Reordering personas keeps the binding. If you delete the linked persona, the chat falls back to the general selection. Replacing a persona's picture also changes its internal ID in this version, so bind it again afterward.
+The binding refers to a saved persona, rather than storing a separate copy in the chat. Reordering personas keeps the binding. If you delete the linked persona, the chat falls back to your default persona selection. Replacing a persona's picture also changes its internal ID in this version, so bind it again afterward.
 
-Edits to the selected persona are copied into its saved entry only when you switch personas, reorder them, or remove one. A chat bound to that same persona reads the saved entry, so it keeps showing the old name, icon, or description until then. After editing, click another persona and back to apply the change to bound chats.
+:::caution[Apply edits to bound chats]
+Edits you make to a persona are only saved to its stored entry when you switch to another persona, reorder the list, or remove one. Because bound chats read directly from that stored entry, a chat bound to the persona you are currently editing keeps using the old name, icon, or description until then. After editing, click another persona and click back so the bound chat picks up your changes.
+:::
 
 In a group conversation, the same chat binding supplies your user persona for each character's reply.
 
@@ -66,10 +68,12 @@ In a group conversation, the same chat binding supplies your user persona for ea
 
 Risuai prepares the persona prompt as system text after evaluating its CBS. Without a prompt template, the **Persona Prompt** section follows **Formatting Order**. With a template, add a **Persona Prompt** item where you want it. That item controls its position, **Role**, and **Custom Inner Format**; use `{{slot}}` in the format to retain the description. See [Prompt template](/features/prompt-template/) for the full setup. Leaving out this item omits the automatic persona section; you can still insert `{{persona}}` explicitly in other prompt text.
 
-In this version, automatic insertion also checks whether the generally selected persona's **Description** is nonempty, even in a bound chat. If you switch to a persona with an empty description, the automatic section is skipped despite the bound persona having a description. Keep the selected description nonempty or insert `{{persona}}` explicitly if you encounter this case.
+:::caution[Empty default persona hides a bound persona prompt]
+In this version, automatic insertion only runs when your active default persona in **Settings → Persona** has a nonempty **Description**, even in a bound chat. If your active default persona has an empty description, the automatic **Persona Prompt** section is skipped even though the chat's bound persona has a description. Keep your active default persona's description nonempty, or insert `{{persona}}` explicitly in your prompt if you run into this.
+:::
 
 ## Use personas in scripts
 
-In V2 [Trigger scripts](/features/triggers/), the **Data** group includes **Get Persona Prompt** and **Set Persona Prompt**. The getter writes the generally selected persona's prompt to an output variable, falling back to its saved prompt when the current value is empty. The setter changes both that selected persona's saved prompt and the current prompt. These blocks target the general selection, so they can affect a different persona from the one bound to the chat. You can evaluate `{{user}}` or `{{persona}}` in CBS-enabled trigger inputs to read the effective bound values instead.
+In V2 [Trigger scripts](/features/triggers/), the **Data** group includes **Get Persona Prompt** and **Set Persona Prompt**. Both blocks read and update your active default persona in **Settings → Persona**, rather than a chat-bound persona—so in a bound chat, they can read or change a different persona from the one bound to that chat. (When **Get Persona Prompt** runs, it reads the active prompt and falls back to the stored prompt if the current field is empty; **Set Persona Prompt** updates both.) To read the bound persona's effective values in a trigger script instead, use `{{user}}` or `{{persona}}` in any CBS-enabled trigger input.
 
 Lua provides `getPersonaName(id)` and `getPersonaDescription(id)` to read the effective name and CBS-evaluated prompt, including a chat binding. See [Lua scripting](/features/lua/#character-and-persona-data) for these calls and the persona-image helper, and the [event hooks](/features/lua/#event-hooks) for the `id` to pass.

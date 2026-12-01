@@ -30,11 +30,11 @@ Both systems offer **SupaMemory Model** choices:
 
 - **distilbart-cnn-6-6 (Free/Local)** runs a local summarizer.
 - **OpenAI 3.5 Turbo Instruct** makes requests using **SupaMemory OpenAI Key**.
-- **Auxiliary Model** uses the configured memory/auxiliary request route. A separately configured model for memory tasks can override the ordinary auxiliary model.
+- **Auxiliary Model** sends summarization requests to your configured **Auxiliary Model**. With **Separate Models for Auxiliary Models** enabled, a configured **Memory** model overrides the shared auxiliary model.
 
 An API summarizer uses **SupaMemory Prompt** for SupaMemory or **Summarization Prompt** for V2. Leaving it blank uses the built-in prompt. The local DistilBART path summarizes the conversation text directly and does not use that custom prompt.
 
-For **SupaMemory**, **Max SupaMemory Chunk Size** controls the target batch size for summarizing older chat text. The code also limits a batch relative to the context size, though an oversized single message can exceed that target. Several batches, or another summary of accumulated memory, may be needed to fit a long conversation.
+For **SupaMemory**, **Max SupaMemory Chunk Size** controls the target batch size for summarizing older chat text. Risuai also limits a batch relative to the context size, though an oversized single message can exceed that target. Several batches, or another summary of accumulated memory, may be needed to fit a long conversation.
 
 For **HypaMemory V2**:
 
@@ -50,7 +50,7 @@ V2 keeps the last four prepared messages out of new summarization batches. If th
 
 V3 has its own memory presets in **Long Term Memory**. These store V3 settings separately from the [Bot Settings presets](/features/prompt-template/#use-a-bot-preset).
 
-**SupaMemory Model** can use **Auxiliary Model**, or one of the local Qwen3 GPU choices when the UI offers them. **Summarization Prompt** controls new summaries; **Re-Summarizaion Prompt** is used when merging selected summaries through the memory editor. Blank prompts use built-in defaults. The re-summarization label is misspelled this way in the current UI.
+**SupaMemory Model** can use **Auxiliary Model**, or one of the local Qwen3 GPU choices when the UI offers them. **Summarization Prompt** controls new summaries; **Re-Summarizaion Prompt** (spelled this way in the UI) is used when merging selected summaries through the memory editor. Blank prompts use built-in defaults.
 
 | Setting | Effect |
 | --- | --- |
@@ -65,7 +65,7 @@ V3 has its own memory presets in **Long Term Memory**. These store V3 settings s
 | **Preserve Orphaned Memory** | Keeps summaries whose source messages have been deleted. With it off, orphaned summaries are cleaned up. |
 | **Do Not Summarize User Message** | Skips user-message text when collecting content for new summaries. |
 | **Apply Regex Script When Rerolling** | Applies regex processing to source messages when regenerating summaries in the V3 memory editor. |
-| **Enable Similarity Correction** | Adds a summary of recent messages as another retrieval query. This can make an extra summarization call and is not used by the experimental implementation. |
+| **Enable Similarity Correction** | Adds a summary of recent messages as another retrieval query. This can make an extra summarization call, and is unavailable when **Use Experimental Implementation** is enabled in V3's **Advanced Settings**. |
 
 Summaries marked important are considered before the recent, similar, and random allocations, so those ratios divide the space left after important memories. A summary that does not fit is not guaranteed to be included.
 
@@ -73,7 +73,7 @@ Summaries marked important are considered before the recent, similar, and random
 
 HanuraiMemory uses recent messages as queries against older text. It reserves space for retrieval and removes old messages from the outgoing history as needed, then adds selected passages back as memory.
 
-**Chunk Size** is the token-space reservation used during that trimming step, not a limit that splits each message into chunks. **Text Spliting** splits candidate messages at blank lines before embedding them. This spelling is used in the current UI.
+**Chunk Size** is the token-space reservation used during that trimming step, not a limit that splits each message into chunks. **Text Spliting** (spelled this way in the UI) splits candidate messages at blank lines before embedding them.
 
 HanuraiMemory does not call a summarization model. It still uses the selected **Embedding** model for the older text and recent-message queries.
 

@@ -43,7 +43,7 @@ Both formats carry the character's [lorebook](/features/lorebook/), including ke
 
 V3 also carries nickname, group-only greetings, source information, creation time, and an asset list. Its modification time is updated when you export. V3 lorebook export includes the **Use Regex** setting; V2 export does not.
 
-Risuai stores its regex scripts, triggers, background embedding, and several display and generation settings in Risuai-specific extension data. These are additional to the common card fields. This describes Risuai's handling; it does not establish which extensions another app will use.
+Risuai stores its regex scripts, triggers, background embedding, and several display and generation settings in Risuai-specific extension data. These are additional to the common card fields. Other apps may ignore Risuai-specific extensions.
 
 V3 preserves more Risuai-specific settings than V2, including default variables, custom toggles, module namespace, and the low-level-access setting. If imported content requests **Low Level Access**, Risuai asks for confirmation before completing the character import.
 
@@ -56,8 +56,8 @@ In CharX, `module.risum` carries the character's lorebook, regex scripts, and tr
 There are limits in this version:
 
 - V2 export leaves out emotion images and additional character assets.
-- V3 export does not package VITS voice-model files. The V2 PNG export has a separate path for these files when the character uses VITS.
-- Legacy `virtualscript` content is cleared on import and export.
+- V3 export does not package VITS voice-model files. V2 PNG export still includes VITS voice-model files when the character uses them.
+- Legacy `virtualscript` (**CharacterJS**) code from older cards is cleared on import and export.
 
 ## Keep a separate backup
 

@@ -30,7 +30,7 @@ Each function in the CBS reference has an anchor of the form `#cbs-name`. Names 
 
 ### Recording the version you checked
 
-Risuai changes often. If a page describes how the app behaves, add the Risuai version you checked it against to the frontmatter. It is shown under the title as "Checked against Risuai ○○."
+Risuai changes often. If a page describes how the app behaves, add the Risuai version you checked it against to the frontmatter. It is shown under the title as "Checked against Risuai 2026.10.295."
 
 ```md
 ---

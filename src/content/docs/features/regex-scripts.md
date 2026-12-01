@@ -37,7 +37,7 @@ Scripts use `g` by default, which replaces every match. Enable custom flags to c
 | `s` | Lets `.` match line breaks. |
 | `u` | Uses Unicode-aware regex parsing. |
 
-For example, `gi` replaces every match regardless of case. If your custom flag text is completely empty, it falls back to `g`. Include `g` explicitly when combining flags with custom actions, as in `gi<cbs>`. For **Edit Translation Display**, flags containing only custom actions, such as `<cbs>`, do not imply `g`.
+For example, `gi` replaces every match regardless of case. Risuai also supports special flags in angle brackets — such as `<cbs>`, `<no_end_nl>`, and `<order 10>`, described in the sections below. If your custom flag text is completely empty, it falls back to `g`. Include `g` explicitly when combining standard flags with angle-bracket flags, as in `gi<cbs>`. For **Edit Translation Display**, flags containing only angle-bracket flags, such as `<cbs>`, do not imply `g`.
 
 An empty pattern is skipped. If a pattern cannot compile, that script is skipped and processing continues with the remaining scripts.
 
