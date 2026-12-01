@@ -33,7 +33,7 @@ Register these at the top level of your script with `listenEdit(event, callback)
 | `"editDisplay"` | Text being processed for display. | A string to display; this does not rewrite saved text. Non-string returns are ignored. |
 | `"editRequest"` | The assembled request messages as an array of tables with `role` and `content`. | The replacement message array. Use request roles such as `system`, `user`, and `assistant`, rather than the saved-chat role `char`. |
 
-Listeners run in registration order, and each receives the previous listener's result. Return the original value when you have nothing to change. Text-processing calls supply `meta.index`, which can be `-1` when no message index was supplied. The request-edit call supplies no index. Request editing can also run for the prompt text recorded in chat, so do not assume one invocation per AI request.
+Listeners run in registration order, and each receives the previous listener's result. Return the original value when you have nothing to change. Text-processing calls supply `meta.index`, which can be `-1` when no message index was supplied. The request-edit call supplies no index. When **Add Prompt Info to Chat** and **Add Prompt Text to Chat** are both enabled under **Settings → Advanced Settings**, `editRequest` runs a second time to process the prompt text saved in chat metadata, so do not assume it runs only once per AI request.
 
 For example, this removes a marker from the text shown in chat:
 
@@ -185,7 +185,7 @@ For `generateImage`, `negativePrompt` defaults to an empty string. The optional 
 
 Decode `request` results with `json.decode`. URLs must start with `https://` and contain at most 120 characters. Requests to URLs starting with `https://realm.risuai.net`, `https://risuai.net`, or `https://risuai.xyz` are rejected. The helper also rate-limits requests and returns a JSON error result when it refuses one.
 
-The wrapper makes `json` available, so you can use `json.encode(value)` and `json.decode(text)` without loading the module yourself.
+Risuai provides a built-in `json` global, so you can use `json.encode(value)` and `json.decode(text)` without loading the module yourself.
 
 ## Examples
 

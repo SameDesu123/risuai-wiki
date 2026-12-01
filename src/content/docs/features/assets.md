@@ -27,20 +27,20 @@ With **Use Chat Sticker** enabled, the smile button beside the chat input opens 
 
 Put these references in a message or greeting, or have a [regex script](/features/regex-scripts/) produce them. You can also tell the AI in your prompt which names and syntax to output. Display references do not themselves attach image data to the AI request.
 
-The table shows the generated HTML before sanitization. `URL` stands for the resolved file URL, and `W` is the optional `max-width:…rem;` style from **Asset Images Max Width**. Trailing line breaks are omitted.
+Image tags respect **Asset Images Max Width** when set.
 
-| Reference | Generated HTML or value |
+| Reference | What it displays |
 | --- | --- |
-| [`{{raw::name}}` or `{{path::name}}`](/cbs/reference/#cbs-path) | The file URL alone, for use in your own HTML or CSS. |
-| [`{{img::name}}`](/cbs/reference/#cbs-img) | `<img src="URL" alt="URL" style="W "/>` |
-| [`{{image::name}}`](/cbs/reference/#cbs-image) | `<div class="risu-inlay-image"><img src="URL" alt="URL" style="W"/></div>` |
-| [`{{video::name}}`](/cbs/reference/#cbs-video) | `<video controls autoplay loop><source src="URL" type="video/mp4"></video>` |
-| [`{{video-img::name}}`](/cbs/reference/#cbs-video-img) | `<video autoplay muted loop><source src="URL" type="video/mp4"></video>` |
-| [`{{audio::name}}`](/cbs/reference/#cbs-audio) | `<audio controls autoplay loop><source src="URL" type="audio/mpeg"></audio>` |
-| [`{{asset::name}}`](/cbs/reference/#cbs-asset) | The `video-img` form when the stored extension is `mp4`, `webm`, `avi`, `m4p`, or `m4v`; otherwise the `img` form. It does not choose an audio player for MP3 files. |
-| [`{{bgm::name}}`](/cbs/reference/#cbs-bgm) | `<div risu-ctrl="bgm___auto___URL" style="display:none;"></div>`; a hidden control that starts background audio at half volume when no background track is playing. It does not set a loop. |
-| [`{{bg::name}}`](/cbs/reference/#cbs-bg) | In background rendering only: `<div style="width:100%;height:100%;background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)),url(URL); background-size: cover;"></div>`. In an ordinary message it produces nothing. |
-| [`{{emotion::name}}`](/cbs/reference/#cbs-emotion) | The `img` form, looking in **Emotion Images** instead of **Additional Assets**. This displays the named expression directly. |
+| [`{{raw::name}}` or `{{path::name}}`](/cbs/reference/#cbs-path) | Resolves to just the file URL, for use in your own HTML or CSS. |
+| [`{{img::name}}`](/cbs/reference/#cbs-img) | Displays the image as a plain `<img>` element without an inlay container. |
+| [`{{image::name}}`](/cbs/reference/#cbs-image) | Displays the image wrapped inside the inlay-image container (`risu-inlay-image`). |
+| [`{{video::name}}`](/cbs/reference/#cbs-video) | Plays the video with controls, autoplay, and loop. |
+| [`{{video-img::name}}`](/cbs/reference/#cbs-video-img) | Plays a muted, looping autoplay video without controls (like a GIF or animated image). |
+| [`{{audio::name}}`](/cbs/reference/#cbs-audio) | Plays the audio with controls, autoplay, and loop. |
+| [`{{asset::name}}`](/cbs/reference/#cbs-asset) | Automatically chooses a muted, looping video without controls (`video-img`) for video extensions (`mp4`, `webm`, `avi`, `m4p`, `m4v`), and a plain image (`img`) for everything else. It does not create an audio player for MP3 files. |
+| [`{{bgm::name}}`](/cbs/reference/#cbs-bgm) | Inserts a hidden trigger that starts background audio at half volume if no background track is already playing. It does not loop. |
+| [`{{bg::name}}`](/cbs/reference/#cbs-bg) | Displays a darkened, full-bleed background image. Only works inside background rendering (**Background Embedding**), and outputs nothing in ordinary chat messages. |
+| [`{{emotion::name}}`](/cbs/reference/#cbs-emotion) | Displays a named image from **Emotion Images** instead of **Additional Assets**, using the plain image form. |
 
 Use **Background Embedding** in the character's **Scripts** section for background HTML, including `{{bg::name}}`. For a custom element, you can use a URL reference such as `<img src="{{raw::harbor.png}}">`. Adding a font or stylesheet to the asset list does not apply it automatically; the URL reference only supplies its location.
 
@@ -56,7 +56,11 @@ This lookup checks character assets followed by enabled-module assets and matche
 
 ### Adjust lookup and previews
 
-In **Settings → Advanced Settings**, **Dynamic Assets** uses embedding similarity to replace an unknown asset name with the closest candidate during output processing. It searches character and enabled-module asset names, skips `emotion` and `source` references, and requires the character to have at least one additional asset. In this version, it also skips this work when the combined preset, character, and module regex-script list is empty. It does not run on submitted input or **Modify Request Data**.
+In **Settings → Advanced Settings**, **Dynamic Assets** uses embedding similarity to replace an unknown asset name with the closest matching name during output processing. It searches character and enabled-module asset names, skips `emotion` and `source` references, and does not run on submitted input or **Modify Request Data**.
+
+:::note[When Dynamic Assets is skipped]
+Dynamic Assets only runs if the character has at least one additional asset. In this version, it also skips running if no regex scripts are configured across your preset, character, or enabled modules.
+:::
 
 **Use Dynamic Assets in Display** also enables that search during **Modify Display**, including references produced by display scripts. This can add work when messages are rendered. Both Dynamic Assets and embedding-based emotion selection use the shared **Embedding** choice under **Settings → Other Bots → Long Term Memory**.
 
@@ -72,7 +76,7 @@ Open **Character Display → Additional Character Screen**, choose **Emotion Ima
 
 Use lowercase, single-word names such as `happy`, `sad`, and `neutral`. The auxiliary detector lowercases its answer and removes spaces before matching it against your names. An image named exactly `neutral` supplies the initial expression before one has been selected. Without it, there is no default emotion image. The auxiliary detector also falls back to `neutral` when its answer matches no name.
 
-The help text recommends more than three images. The picker and automatic selection code do not enforce a minimum count, so this is guidance rather than a four-image activation requirement.
+The app recommends adding more than three emotion images, though fewer still work.
 
 ### Choose how expressions are selected
 
@@ -98,15 +102,15 @@ For a [group chat](/features/group-chats/), configure each member's images on th
 | **Multiple Character View** | Members' available pictures spread across the screen. |
 | **Double Character View** | At most two available pictures, enlarged and overlapping, in member order. |
 
-These modes use each member's own **Emotion Images** or **Image Generation** setting. Named additional-asset tags are not resolved by the standard group message renderer; this is separate from the group's expression screen.
+These modes use each member's own **Emotion Images** or **Image Generation** setting. Note that named additional-asset tags (such as `{{image::name}}` or `{{img::name}}`) do not render inside group chat messages; that is separate from the group's expression screen.
 
-The separate-screen image-generation path reports that Stable Diffusion in group chat is not supported.
+Stable Diffusion is not supported on the character screen in group chats.
 
 ## Attach or generate inlay images
 
-Use **Post File** in the chat menu, or paste an image into the chat input. Attachments appear above the input; sending the message adds `{{inlayed::ID}}` references. You do not need to enable a separate **Inlay Image Feature** switch for this path in this version: that label remains in the language text, but the attachment UI does not use an enable switch.
+Use **Post File** in the chat menu, or paste an image into the chat input. Attachments appear above the input, and sending the message adds `{{inlayed::ID}}` references—no extra setting needs to be turned on.
 
-The attachment path stores JPG/JPEG, PNG, GIF, WebP, and AVIF images; WAV, MP3, OGG, and FLAC audio; and MP4 and WebM video. Although the file picker also lists MPEG and AVI, the inlay writer does not accept those extensions. Inlay images are saved as PNG. Images larger than `1024 × 1024` total pixels are scaled down proportionally to fit that pixel budget, rather than forced into a square.
+File attachments save JPG/JPEG, PNG, GIF, WebP, and AVIF images; WAV, MP3, OGG, and FLAC audio; and MP4 and WebM video. Although MPEG and AVI appear in the file picker, they are not saved as inlays. All saved inlay images are converted to PNG, and any image larger than `1024 × 1024` total pixels is scaled down proportionally to fit within that limit rather than cropped or forced into a square.
 
 ### Display an inlay
 
@@ -118,7 +122,12 @@ Use the saved inlay's ID, not an **Additional Assets** name or its display name:
 | [`{{inlayed::ID}}`](/cbs/reference/#cbs-inlayed) | An image inside `<div class="risu-inlay-image">`. |
 | [`{{inlayeddata::ID}}`](/cbs/reference/#cbs-inlayeddata) | The same wrapped display, with different request handling for character messages. |
 
-For an audio or video inlay, the same references produce an audio or video player with controls. The wrapper distinction still applies. Display styling does not decide whether the AI receives the media: in normal chat history, all three forms are processed on user messages, while only `inlayeddata` is collected as media from character messages. An image-capable main model receives image data; otherwise normal chat preparation adds an image caption. For Lua `LLM` and `axLLM`, see the [multimodal rules](/features/lua/#ai-requests-and-image-generation).
+For an audio or video inlay, the same references display an audio or video player with controls, and `inlayed` / `inlayeddata` still add the wrapper.
+
+What the AI actually receives in normal chat history does not depend on the wrapper styling:
+
+- **Your messages vs. character messages**: All three forms (`inlay`, `inlayed`, and `inlayeddata`) send media from user messages, while only `inlayeddata` sends media from character messages.
+- **Vision vs. non-vision models**: Image-capable main models receive the image data directly; otherwise, Risuai adds a generated image caption to the prompt. For Lua `LLM` and `axLLM`, see the [multimodal rules](/features/lua/#ai-requests-and-image-generation).
 
 ### Use Inlay Screen
 

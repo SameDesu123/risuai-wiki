@@ -19,7 +19,7 @@ The editor offers **V1**, **V2**, and **Lua** modes. V1 is marked as deprecated.
 | **On character's output** | After the generated response has been added to the chat. |
 | **Manual trigger only** | When called by name, such as from a trigger button or another trigger. |
 | **Modify Display** | V2: while processing text for display. Uses a restricted set of blocks. |
-| **Modify Request Data** | V2: in the request layer, on the assembled message list before the provider request is made. Uses a restricted set of blocks. |
+| **Modify Request Data** | V2: on the assembled message list right before it is sent to the AI provider. Uses a restricted set of blocks. |
 
 Because **On user's output** runs before insertion, a condition that searches chat history does not see the input you have just typed at that point.
 
@@ -69,7 +69,7 @@ Effects run in list order after the conditions pass.
 
 The editor flags **Add System Prompt** and **Stop Sending Prompt** outside **On chat Send**, and **Resend AI** outside **On character's output**. System-prompt placement also depends on the [prompt template](/features/prompt-template/); do not assume the location names override the template's slots.
 
-V1 also lists **Run Auxiliary Model**, but the runner has no execution case for it in this version. Use V2 **Run Model** with **Sub Model** for an auxiliary request.
+V1 also lists **Run Auxiliary Model**, but it does nothing in this version. Use V2 **Run Model** with **Sub Model** instead.
 
 ## Use V2 blocks
 
