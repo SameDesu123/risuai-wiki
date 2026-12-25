@@ -1,7 +1,7 @@
 ---
 title: Prompt template
 description: Use Risuai bot presets and prompt items to control which context is sent to the AI and where it is placed.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Use a bot preset
@@ -32,7 +32,7 @@ A **Utility Bot** uses a built-in template unless **Utility Override** is enable
 | **Supa/HypaMemory** | The memory text produced by the enabled long-term memory system. |
 | **End-Injected Prompts** | Prompts assigned to the end-injection section, including lorebook entries placed there. |
 | **chatML** | Messages written with explicit ChatML role markers. |
-| **Cache Point** | Marks preceding messages for prompt caching; it does not add text. Support depends on the model's request format. |
+| **Cache Point** | Marks preceding messages for prompt caching; it does not add text. Supported on Anthropic Claude and OpenAI GPT-5.6 models (see [AI models and providers](/features/models/#use-prompt-caching)). |
 | **Chain of Thoughts** | Conditional prompt text, available when **Custom Chain of Thoughts** is enabled and included only while the chain-of-thought toggle is on. |
 
 For text items, **Special Type** can be **No Special Type**, **Main Prompt**, or **Global Note**. These are subtypes of a text item, rather than separate item types.
@@ -79,3 +79,5 @@ Risuai collects character and persona prompts, activates lorebook entries, proce
 The template items place that prepared content in list order. Empty text is skipped, and adjacent compatible system messages may be combined for some model formats. Request-edit scripts can then change the assembled messages. Risuai checks the token count again and can remove more history or stop with a context-size error.
 
 Finally, the request layer applies request hooks and converts the messages and generation settings to the selected provider's format. The template controls the content and order, but it is not a literal copy of the provider's final request body.
+
+With **Show Request Info Inside Chat** enabled, you can click a message's model badge, open **Tokens**, and click **Input Tokens** to expand an estimated token breakdown by prompt source (**Prompt**, **Character Description**, **Persona Prompt**, **Lorebook**, **Author's Note**, **Supa/HypaMemory**, **Chat**, **End-Injected Prompts**, and **Other**). See [AI models and providers](/features/models/#inspect-tokens-truncation-and-logs) for details.

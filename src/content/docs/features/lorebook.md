@@ -1,7 +1,7 @@
 ---
 title: Lorebook
 description: Add context with Risuai lorebook entries, control keyword matching and token budgets, and place entries with decorators.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Create an entry

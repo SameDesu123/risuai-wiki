@@ -1,7 +1,7 @@
 ---
 title: Modules
 description: Bundle lorebooks, scripts, and assets in Risuai modules, import or export them, and enable them for a chat, character, or all chats.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Create a module
@@ -21,6 +21,8 @@ A module can contain:
 You can leave sections empty. For example, a module can contain only a [lorebook](/features/lorebook/) or only [regex scripts](/features/regex-scripts/).
 
 Creating or importing a module adds it to your installed modules. Enable it at a scope below, or through **Module Integration**.
+
+[MCP servers](/features/mcp/) are also added and enabled through **Settings → Modules** (using the Waypoints button). MCP modules cannot be edited or exported here, and importing a `.risum` or JSON module strips any `mcp` field for security.
 
 ## Enable a module
 

@@ -1,7 +1,7 @@
 ---
 title: Personas
 description: Set up your Risuai persona (name, picture, and persona prompt), switch personas, and bind one to a chat.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 A persona describes who you are in a chat. You can keep several personas and use different ones with different conversations.
@@ -30,7 +30,7 @@ Click the plus button and choose **Create from Scratch** to add and select a bla
 
 Click another picture to switch personas. Risuai saves the current name, icon, description, and note to the outgoing persona before loading the selected one. Drag the pictures to reorder them.
 
-For a quicker switch, use **Quick Persona Select**, whose default shortcut is **Ctrl+E**. Choose a name in the list; notes help distinguish personas with the same name. To add a selector button to the sidebar, open **Settings → Accessibility → Custom Sidebar Configuration**, click **Add Item**, and choose **Persona**.
+For a quicker switch, use **Quick Persona Select**, whose default shortcut is **⌘+E** on macOS (unless **Settings → Accessibility → Use legacy Ctrl hotkeys on macOS** is enabled) and **Ctrl+E** on Windows and Linux. See [Display, themes, and hotkeys](/features/display-and-themes/#configure-hotkeys) to customize shortcuts. Choose a name in the list; notes help distinguish personas with the same name. To add a selector button to the sidebar, open **Settings → Accessibility → Custom Sidebar Configuration**, click **Add Item**, and choose **Persona**.
 
 Use **Remove** to delete the selected persona after confirmation. Risuai then selects the first remaining persona. You cannot remove the last one.
 

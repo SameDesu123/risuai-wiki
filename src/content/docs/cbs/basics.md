@@ -1,12 +1,14 @@
 ---
 title: CBS basics
 description: How Risuai's curly-brace syntax (CBS) is read and evaluated, with examples of conditions, loops, and variables.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 CBS (Curly Braced Syntax) is Risuai's template syntax, written inside double curly braces like `{{char}}`. You can use it almost anywhere in Risuai, including character descriptions, prompts, lorebooks, regex scripts, and chat messages, and it is replaced by its result when processed.
 
 This page explains **how the syntax actually behaves**. For the list of individual functions, see the [CBS reference](/cbs/reference/).
+
+Risuai uses the `@panpka/rapidcbs` parser by default. If you need the older behavior for an existing card or script, you can switch back to the JavaScript fallback under **Settings → Advanced Settings → Use Legacy CBS Parser**.
 
 ## The basic shape
 
@@ -119,18 +121,21 @@ If you misspell an operator, as in `{{#when::A::iss::B}}`, there is no error: th
 
 ### `{{:else}}` and line breaks
 
-- In a **multi-line** block, `{{:else}}` must sit **on a line of its own** with nothing else on it.
+- The default RapidCBS parser accepts `{{:else}}` both on its own line and inline inside a multi-line block.
+- When **Use Legacy CBS Parser** is enabled, `{{:else}}` in a **multi-line** block must sit **on a line of its own** with nothing else on it.
 - In a **single-line** block, it can go anywhere, as in `{{#when::1}}yes{{:else}}no{{/when}}`.
 - Multi-line blocks have their leading and trailing blank lines trimmed. Indentation at the start of each line is kept. To keep the blank lines too, use `keep`.
 
-:::danger[The false branch is evaluated too]
-`#when` **evaluates all the CBS inside the block first**, whatever the condition, and only then discards the branch it does not need. So a `{{setvar}}` in the false branch still runs.
+:::caution[False-branch evaluation in the legacy parser]
+In the default RapidCBS parser, `#when` is lazy and does **not** evaluate the untaken branch.
+
+If **Use Legacy CBS Parser** is enabled (or if RapidCBS falls back to the legacy JS parser), `#when` evaluates **all the CBS inside the block first** and only then discards the branch it does not need—so a `{{setvar}}` inside a false branch still runs in legacy mode:
 
 ```text
 {{#when::0}}{{setvar::hp::0}}{{/when}}
 ```
 
-This block prints nothing, but inside a chat message it sets `hp` to `0`. To change a variable conditionally, use one of these instead:
+If you share cards or scripts that may run on the legacy parser, avoid side effects inside untaken `#when` branches:
 
 - Choose the value with the condition: `{{setvar::hp::{{#when::condition}}0{{:else}}{{getvar::hp}}{{/when}}}}`
 - Use `legacy` mode. `{{#when::legacy::condition}}` does not evaluate its contents at all when false. In exchange, `{{:else}}` is not available.

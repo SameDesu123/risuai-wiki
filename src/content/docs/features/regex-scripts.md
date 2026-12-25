@@ -1,7 +1,7 @@
 ---
 title: Regex scripts
 description: Choose when Risuai regex scripts run, write replacements with capture groups and CBS, and control their scope and order.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Choose a script type
@@ -74,7 +74,9 @@ If the character is named Risu, `[speaker:Welcome]` becomes `Risu says: Welcome`
 
 To evaluate CBS in the pattern too, enable the custom flag `<cbs>`. It is not needed just to use CBS in an ordinary replacement. The evaluated pattern is still a regex, so regex metacharacters in the CBS result keep their meaning.
 
-**Edit Translation Display** has a separate replacement path. It supports capture groups and `$n`, and `<cbs>` evaluates its pattern, but the replacement step itself does not evaluate CBS in its output.
+After any script that changes the text, Risuai evaluates CBS in a bounded multi-pass loop (up to 5 passes) so CBS produced by a replacement can resolve too. It skips re-parsing when a script makes no change.
+
+**Edit Translation Display** has a separate replacement path. It supports capture groups and `$n`, and `<cbs>` evaluates its pattern, but the replacement step itself does not evaluate CBS in its output. See [Translation](/features/translation/) for how chat translation uses these scripts.
 
 Writing `{{setvar::...}}` in a replacement does not make regex processing execute it immediately. Variable-writing CBS has separate rules for saved chat messages; see [when `setvar` runs](/cbs/basics/#when-does-setvar-run).
 

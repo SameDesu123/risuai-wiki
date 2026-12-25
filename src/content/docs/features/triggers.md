@@ -1,7 +1,7 @@
 ---
 title: Trigger scripts
 description: Run conditional actions with Risuai triggers, visual or Lua, choose when they fire, and understand Low Level Access.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Open the editor

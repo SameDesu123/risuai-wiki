@@ -1,7 +1,7 @@
 ---
 title: Assets and emotion images
 description: Add character media in Risuai, display named assets and emotion images, and attach or generate inlay images in chat.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 Use **Additional Assets** for named files you can reuse in messages, **Emotion Images** for a character's expressions, and inlays for media attached or generated in a chat. These use different file lists and reference syntax.
@@ -59,7 +59,7 @@ This lookup checks character assets followed by enabled-module assets and matche
 In **Settings → Advanced Settings**, **Dynamic Assets** uses embedding similarity to replace an unknown asset name with the closest matching name during output processing. It searches character and enabled-module asset names, skips `emotion` and `source` references, and does not run on submitted input or **Modify Request Data**.
 
 :::note[When Dynamic Assets is skipped]
-Dynamic Assets only runs if the character has at least one additional asset. In this version, it also skips running if no regex scripts are configured across your preset, character, or enabled modules.
+Dynamic Assets only runs if the character has at least one additional asset. It runs even when no regex scripts are configured, and embeds asset names lazily only when an unknown asset tag needs a match.
 :::
 
 **Use Dynamic Assets in Display** also enables that search during **Modify Display**, including references produced by display scripts. This can add work when messages are rendered. Both Dynamic Assets and embedding-based emotion selection use the shared **Embedding** choice under **Settings → Other Bots → Long Term Memory**.
@@ -108,9 +108,15 @@ Stable Diffusion is not supported on the character screen in group chats.
 
 ## Attach or generate inlay images
 
-Use **Post File** in the chat menu, or paste an image into the chat input. Attachments appear above the input, and sending the message adds `{{inlayed::ID}}` references—no extra setting needs to be turned on.
+Use **Post File** in the chat menu, paste an image into the chat input, or drag and drop supported media files onto the chat input bar or the attachment preview strip. Attachments appear above the input, and sending the message adds `{{inlayed::ID}}` references—no extra setting needs to be turned on.
 
-File attachments save JPG/JPEG, PNG, GIF, WebP, and AVIF images; WAV, MP3, OGG, and FLAC audio; and MP4 and WebM video. Although MPEG and AVI appear in the file picker, they are not saved as inlays. All saved inlay images are converted to PNG, and any image larger than `1024 × 1024` total pixels is scaled down proportionally to fit within that limit rather than cropped or forced into a square.
+File attachments save JPG/JPEG, PNG, GIF, WebP, and AVIF images; WAV, MP3, OGG, and FLAC audio; and MP4 and WebM video. Although MPEG and AVI appear in the file picker, they are not saved as inlays. Any image larger than `1024 × 1024` total pixels is scaled down proportionally to fit within that limit rather than cropped or forced into a square.
+
+You can control how **newly created** inlay images are stored under **Settings → Advanced Settings**:
+
+- **Inlay Image Format**: `PNG` (default), `WebP` (smallest size while keeping transparency; falls back to `JPEG` or `PNG` if WebP encoding is unavailable), or `JPEG` (automatically keeps `PNG` for images with real transparency).
+- **Inlay Compression Quality** (shown for `WebP` and `JPEG`): `Low (75%)`, `Balanced (85%)` (default), or `High (92%)`.
+- **Preserve Inlay Metadata**: keeps generation metadata (such as NovelAI, ComfyUI, or WebUI parameters) on newly saved inlays.
 
 ### Display an inlay
 
@@ -135,14 +141,14 @@ Turn on **Inlay Screen** under the character's **Additional Character Screen** t
 
 With **Emotion Images**, **Image Generation Instructions** tells the main chat model to output an expression command. `{{slot}}` in those instructions becomes the emotion-name list. Risuai converts `<Emotion="happy">` in the reply to `{{emotion::happy}}`, displaying that existing emotion image inline; it does not create a new inlay file.
 
-With **Image Generation**, first configure a provider under **Settings → Other Bots → Image Generation**, then configure the character's **Image Generation Prompt**, **Image Generation Negative Prompt**, and **Image Generation Instructions**. A reply containing `<ImgGen="keywords">` or `{{ImgGen="keywords"}}` starts image generation. The keywords replace `{{slot}}` in the image prompt, and the result is saved as an inlay and inserted as `{{inlay::ID}}`.
+With **Image Generation**, first configure a provider under **Settings → Other Bots → Image Generation** (see [Image generation](/features/image-generation/)), then configure the character's **Image Generation Prompt**, **Image Generation Negative Prompt**, and **Image Generation Instructions**. A reply containing `<ImgGen="keywords">` or `{{ImgGen="keywords"}}` starts image generation. The keywords replace `{{slot}}` in the image prompt, and the result is saved as an inlay and inserted as `{{inlay::ID}}`.
 
 Scripts can also create an inlay with Lua `generateImage`, which returns its reference for your script to insert into a message. See [Lua image generation](/features/lua/#ai-requests-and-image-generation) for the call and access requirements.
 
 ### Manage saved inlays
 
-Open **Playground → Inlay Assets Explorer** to browse saved inlays across chats. It shows image, video, and audio previews, names and IDs, file sizes, and image dimensions when recorded. Use **Delete** for one item or **Delete Selected** for a selection; both ask for confirmation. **Select All** selects the items currently loaded, with more loaded as you scroll.
+Open **Playground → Inlay Assets Explorer** to browse saved inlays across chats. It shows image, video, and audio previews, names and IDs, file sizes, creation dates and times when recorded (older inlays show `(unknown date)`), and image dimensions when recorded. Use **Delete** for one item or **Delete Selected** for a selection; both ask for confirmation. **Select All** selects the items currently loaded, with more loaded as you scroll.
 
 Deleting an inlay removes its stored media without rewriting chat messages that reference its ID. Those references can no longer load that media. The explorer manages inlays, not the character's **Additional Assets** or **Emotion Images** lists.
 
-For images that do not appear, also check **Hide All Images** and **Asset Images Max Width**. A width of `0` hides the named asset images; `-1` is unlimited. **Hide All Images** removes image-related asset references, including `raw` and `path`, and hides inlay images.
+For images that do not appear, also check **Hide All Images** and **Asset Images Max Width**. A width of `0` hides the named asset images; `-1` is unlimited. **Hide All Images** replaces hidden images—including `img`, `image`, `emotion`, `asset`, `raw`, `path`, and `source` references, inlay images, and HTML/CSS image URLs—with a themed SVG placeholder matching your active color scheme (`bg` still outputs nothing). If cached images look broken, run **Settings → Advanced Settings → Clear Image Cache** to clear the cache and reload without deleting saved data.

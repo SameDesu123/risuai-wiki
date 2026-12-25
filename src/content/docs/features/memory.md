@@ -1,7 +1,7 @@
 ---
 title: Long-term memory
 description: Choose a long-term memory system in Risuai, control its context budget, and understand summarization and embedding costs.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Enable memory
@@ -69,6 +69,10 @@ V3 has its own memory presets in **Long Term Memory**. These store V3 settings s
 
 Summaries marked important are considered before the recent, similar, and random allocations, so those ratios divide the space left after important memories. A summary that does not fit is not guaranteed to be included.
 
+Deleting the latest summarized message while **Preserve Orphaned Memory** is on resumes from the most recent surviving summarized message instead of re-summarizing the entire chat. During summarization, nested `<Thoughts>` blocks are stripped using balanced tag matching.
+
+In V3 settings, **Max Memory Tokens Ratio (Estimated)** and its expandable **Estimated Context Usage Breakdown** estimate how much context remains for memory in the currently selected character and chat. The estimate accounts for fixed prompt overhead and recent chats up to **Query Chat Count**, excluding regex scripts, triggers, and per-turn dynamic lorebook activation.
+
 ## Set HanuraiMemory options
 
 HanuraiMemory uses recent messages as queries against older text. It reserves space for retrieval and removes old messages from the outgoing history as needed, then adds selected passages back as memory.
@@ -79,7 +83,7 @@ HanuraiMemory does not call a summarization model. It still uses the selected **
 
 ## Account for cost
 
-**Embedding** in **Long Term Memory** selects the model used for vector search. CPU and GPU choices run locally. OpenAI, Voyage, and **Custom (OpenAI-compatible)** choices use their configured endpoints and credentials. The embedding setting is also used by other Risuai features, including [trigger](/features/triggers/) similarity search.
+**Embedding** in **Long Term Memory** selects the model used for vector search. CPU and GPU choices run locally. OpenAI, Voyage (**Voyage Context 3** and **Voyage Context 4**), and **Custom (OpenAI-compatible)** choices use their configured endpoints and credentials. Large API embedding batches are split automatically by token budget to stay within provider request limits. The embedding setting is also used by other Risuai features, including [trigger](/features/triggers/) similarity search.
 
 | Operation | Extra work beyond the normal chat response |
 | --- | --- |

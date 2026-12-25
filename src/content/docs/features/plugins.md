@@ -1,7 +1,7 @@
 ---
 title: Plugins
 description: Import Risuai plugins, manage their settings and updates, and understand their permissions and security limits.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Import a plugin
@@ -19,6 +19,12 @@ Use the power button beside a plugin to toggle it. Risuai reloads the enabled pl
 Plugins can register custom model providers. If your selected model needs a plugin you have disabled or removed, select another model or enable the required plugin.
 
 Disabling a plugin does not undo changes it has already made to saved data or external services.
+
+### Set plugin load order
+
+When more than one API 3.0 plugin is installed, a **Plugin Load Order** button appears below the plugin list in **Settings → Plugin**. Click it to open a modal where you can drag API 3.0 plugins or use **Move up** / **Move down** to arrange them from top to bottom, then click **Apply** to save the order and reload plugins (**Cancel** discards changes).
+
+API 2.0 and 2.1 plugins are pinned at the top of the list and always load first.
 
 ## Change plugin settings
 
@@ -43,7 +49,8 @@ Some sensitive operations ask for permission, including:
 - Reading database content or modifying characters, chats, modules, and settings.
 - Accessing the main document through the supported document interface.
 - Replacing chat content or passing requests to a plugin's model provider.
-- Accessing request logs or inline media.
+- Accessing request logs, or reading, writing, and creating inline media (inlays).
+- Running embedding and similarity search, which may send requests to external embedding services.
 - Sending chat messages that trigger AI responses.
 
 Permissions are tied to the plugin's code and can be requested again after an update. This is not a per-request firewall: plugins can make network requests through Risuai's APIs, and the iframe also permits external media. Data you provide to a plugin can leave your device.

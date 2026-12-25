@@ -1,7 +1,7 @@
 ---
 title: Group chats
 description: Create a Risuai group chat with several characters, choose who replies, and understand which settings apply.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 A group has its own conversations and a list of characters that can reply in them. Risuai prepares a separate request for each selected speaker, using the group's shared chat history.
@@ -105,4 +105,4 @@ Chat buttons using `risu-trigger` or `risu-btn`, including CBS trigger buttons, 
 
 Lua `getDescription` and `setDescription` reject a selected group. Even when called from a member's `onStart` or `onOutput` trigger, these functions still see the active chat as a group and fail. See [Lua scripting](/features/lua/#character-and-persona-data) before using character-data functions.
 
-The per-message **TTS** button is hidden in group chats, and `/speak` has no group implementation. Automatic TTS still works, speaking each reply using the selected member's voice.
+The per-message **TTS** button is hidden in group chats, and `/speak` has no group implementation. Automatic TTS still works, speaking each reply using the selected member's voice. See [Text-to-speech](/features/tts/) for TTS setup and [Image generation](/features/image-generation/) for character-screen image limits in groups.

@@ -1,7 +1,7 @@
 ---
 title: Lua scripting
 description: "Lua trigger scripts in Risuai: event hooks, callable functions, asynchronous operations, and practical examples."
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 Use this reference after selecting Lua mode in **Trigger Script**. See [Trigger scripts](/features/triggers/) for opening the editor, choosing script modes, and enabling **Low Level Access**.
@@ -75,7 +75,7 @@ Saved-message indexes start at `0`. Negative indexes count from the end, so `-1`
 | `getChatLength(id)` | Gets the number of saved messages. | No |
 | `getFullChat(id)` | Gets all saved messages in the same table format as `getChat`. | No |
 | `getRecentChats(id, count)` | Gets up to the last `count` messages in chronological order. | No |
-| `getCharacterLastMessage(id)` | Gets the latest `char` message, falling back to the character's first message if none exists. | No |
+| `getCharacterLastMessage(id)` | Gets the latest `char` message, falling back to the current chat's active greeting (main first message or selected alternate greeting) if none exists. | No |
 | `getUserLastMessage(id)` | Gets the latest `user` message, or an empty string if none exists. | No |
 | `setChat(id, index, text)` | Changes an existing message's text. | No |
 | `setChatRole(id, index, role)` | Changes an existing message's role. | No |
@@ -111,7 +111,7 @@ These functions read or update the selected character or active persona, rather 
 | `setName(id, name)` | Sets the selected character's name. | No |
 | `getDescription(id)` | Gets the selected character's description. | No |
 | `setDescription(id, text)` | Sets the selected character's description; unavailable in `editRequest`. | No |
-| `getCharacterFirstMessage(id)` | Gets the character's configured first message. | No |
+| `getCharacterFirstMessage(id, index)` | Gets the main first message when `index` is omitted, `nil`, or `-1`, or the 0-based alternate greeting at `index` (empty string if missing). | No |
 | `setCharacterFirstMessage(id, text)` | Sets that first message and returns `true` for a string value. | No |
 | `getPersonaName(id)` | Gets the current user/persona name. | No |
 | `getPersonaDescription(id)` | Gets the persona prompt with CBS evaluated for the selected character. | No |
@@ -167,7 +167,14 @@ For `LLM` and `axLLM`, pass an array such as `{ { role = "user", content = "Sugg
 
 Both helpers accept an optional options table. `streaming = true` requests streaming internally, but the helper still returns the collected result after it finishes. `axLLM` also accepts `mode`, which defaults to `"otherAx"`; allowed values are `"emotion"`, `"memory"`, `"otherAx"`, `"submodel"`, and `"translate"`. Check `success` before using `result` as generated text.
 
-For `generateImage`, `negativePrompt` defaults to an empty string. The optional options table accepts `orientation = "landscape"` or `"portrait"` and `name = "Map sketch"`. A nonempty string `name` sets the generated image's inlay name; the returned reference still identifies the inlay by its ID.
+For `generateImage`, `negativePrompt` defaults to an empty string, and internal failures return `'Error: Image generation failed'`. The optional options table accepts:
+
+- `orientation`: `"landscape"` or `"portrait"` (applied by the NovelAI provider).
+- `name`: a nonempty string setting the generated image's inlay name (the returned reference still uses its ID).
+- `characters` (NovelAI v4/v4.5): a contiguous Lua array of tables (no gaps or named keys) for per-character prompts. Each entry accepts `prompt` (string), optional `negative` (string), and optional `x`/`y` coordinates clamped to `0`–`0.9` (`0` or omitted uses automatic placement).
+- `use_coords` (NovelAI v4/v4.5): optional boolean overriding coordinate placement; defaults to `true` when any character supplies a non-zero `x` or `y`, otherwise `false`.
+
+See [Image generation](/features/image-generation/) for provider setup and limits.
 
 ### Utilities and external requests
 

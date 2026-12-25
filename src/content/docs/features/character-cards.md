@@ -1,7 +1,7 @@
 ---
 title: Character cards
 description: Import and export Risuai character cards, choose V2 or V3 formats including CharX, and understand which data is preserved.
-verifiedVersion: "2026.10.295"
+verifiedVersion: "2026.12.242"
 ---
 
 ## Import a card
@@ -63,4 +63,4 @@ There are limits in this version:
 
 A character card does not include your saved chat history, chat-local lorebook entries, installed-module selections, API credentials, or application-wide settings. Character-owned lorebook entries and scripts are different from content supplied by an enabled module; card export does not automatically gather every enabled module into the card.
 
-Use a [full backup](/getting-started/install/#back-up-your-data) when you want to move your complete Risuai data to another setup.
+Use a [full backup](/getting-started/install/#back-up-your-data) when you want to move your complete Risuai data to another setup. See [Backup, sync, and storage](/features/backup-and-sync/) for cloud backups, sync, and Cold Storage.
